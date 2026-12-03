@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/((?!api/|assets/|ads\\.txt|sitemap\\.xml|robots\\.txt|education-logo\\.png|google5381a056419580bb\\.html).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

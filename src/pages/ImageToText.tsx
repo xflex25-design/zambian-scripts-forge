@@ -2,13 +2,12 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ScanText, Upload, Loader2, Copy, Download, Trash2, RefreshCw, ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { Button } from "@/components/Button";
 import { DOC_TYPES } from "@/lib/documents";
 import { navigate } from "@/lib/router";
-import { useAuth } from "@/lib/auth";
 
 export function ImageToText() {
-  const { user } = useAuth();
   const [image, setImage] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -179,15 +178,7 @@ export function ImageToText() {
                 {DOC_TYPES.filter((d) => d.popular).map((d) => (
                   <button
                     key={d.id}
-                    onClick={() => {
-                      const target = `/create/${d.id}?ocr=${encodeURIComponent(text)}`;
-                      if (!user) {
-                        toast.info("Please sign in or create an account to start creating documents.");
-                        navigate(`/login?redirect=${encodeURIComponent(target)}`);
-                        return;
-                      }
-                      navigate(target);
-                    }}
+                    onClick={() => navigate(`/create/${d.id}?ocr=${encodeURIComponent(text)}`)}
                     className="flex items-center justify-between rounded-2xl border bg-muted/50 px-4 py-3 text-sm font-medium transition hover:border-primary/40 hover:bg-secondary"
                   >
                     {d.title}
@@ -199,6 +190,7 @@ export function ImageToText() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

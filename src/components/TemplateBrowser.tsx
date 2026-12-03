@@ -1,23 +1,5 @@
 import { useState, useMemo } from "react";
-import {
-  FileText,
-  Sparkles,
-  ArrowRight,
-  Eye,
-  CheckCircle2,
-  Clock,
-  Search,
-  Check,
-  X,
-  Copy,
-  Download,
-  GraduationCap,
-  Briefcase,
-  ScrollText,
-  School,
-  Building2,
-  Receipt,
-} from "lucide-react";
+import { GoogleIcon } from "@/components/GoogleIcon";
 import { Button } from "@/components/Button";
 import { toast } from "sonner";
 import { downloadDocAsTextPdf } from "@/lib/pdf";
@@ -32,7 +14,7 @@ export type TemplateItem = {
   badge: string;
   timeEstimate: string;
   inclusions: string[];
-  icon: typeof GraduationCap;
+  icon: string;
   sampleLetter: {
     from: string[];
     date: string;
@@ -58,7 +40,7 @@ export const TEMPLATES: TemplateItem[] = [
     shortDesc: "Official appeal to the Higher Education Loans & Scholarships Board in Lusaka. Formatted with authentic vulnerability grounds, NRC, and attached results.",
     badge: "HELSB Standard Format",
     timeEstimate: "2 mins",
-    icon: GraduationCap,
+    icon: "school",
     inclusions: [
       "Addressed to CEO, HELSB Lusaka",
       "Green NRC & Age particulars",
@@ -104,7 +86,7 @@ export const TEMPLATES: TemplateItem[] = [
     shortDesc: "Traditional formal job application letter matching Zambian HR expectations. Suitable for sales assistants, clerks, cashiers, drivers, and teachers.",
     badge: "Zambian HR Standard",
     timeEstimate: "3 mins",
-    icon: Briefcase,
+    icon: "work",
     inclusions: [
       "Company / Branch Manager addressing",
       "Advertisement citation & date",
@@ -148,7 +130,7 @@ export const TEMPLATES: TemplateItem[] = [
     shortDesc: "Complete Zambian CV layout featuring Personal Details (NRC, Nationality, Marital Status, Languages), Education, Experience, and Referees.",
     badge: "Most Recruited CV Layout",
     timeEstimate: "4 mins",
-    icon: ScrollText,
+    icon: "description",
     inclusions: [
       "Full Personal Particulars & NRC Number",
       "Academic & Secondary Qualifications table",
@@ -227,7 +209,7 @@ REFEREES
     shortDesc: "Polite formal request from a parent or guardian to The Head Teacher applying for Grade 1, 8, or 10 admission or school transfer.",
     badge: "Ministry of Education Standard",
     timeEstimate: "2 mins",
-    icon: School,
+    icon: "menu_book",
     inclusions: [
       "Addressed to The Head Teacher",
       "Pupil particulars, past school, and grade level",
@@ -271,7 +253,7 @@ REFEREES
     shortDesc: "High-level administrative letter formatted for Permanent Secretaries, Town Clerks, Early Retirement requests, and Council applications.",
     badge: "Public Service Protocol",
     timeEstimate: "3 mins",
-    icon: Building2,
+    icon: "account_balance",
     inclusions: [
       "Executive addressing (Permanent Secretary / Town Clerk)",
       "Formal civil service etiquette",
@@ -317,7 +299,7 @@ REFEREES
     shortDesc: "Commercial quotation and tax invoice format in Zambian Kwacha (K). Includes TPIN, itemised table, VAT breakdown, and local banking details.",
     badge: "ZRA Tax Aligned",
     timeEstimate: "3 mins",
-    icon: Receipt,
+    icon: "receipt_long",
     inclusions: [
       "Quotation / Invoice sequence numbering",
       "Company TPIN & address headers",
@@ -425,49 +407,53 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
   };
 
   return (
-    <section id="templates" className="mt-16 rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
+    <section id="templates" className="mt-6 rounded-[14px] border border-border bg-card p-6 shadow-soft sm:p-10">
       {/* Header & Title */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs font-semibold tracking-wide text-primary">
             Template Browser
           </p>
-          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-4xl text-foreground">
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
             Explore Zambian Document Formats
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground max-w-xl">
+          <p className="mt-1.5 text-sm text-muted-foreground max-w-xl leading-relaxed">
             Browse through real Zambian document blueprints — including authentic HELSB student appeals, job applications, Curriculum Vitae, and business invoices.
           </p>
         </div>
 
         {/* Search Input */}
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <GoogleIcon
+            name="search"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-muted-foreground"
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search templates (e.g. HELSB, CV)..."
-            className="h-10 w-full rounded-2xl border bg-background pl-10 pr-4 text-xs outline-none focus:border-primary transition"
+            className="h-10 w-full rounded-[10px] border bg-background pl-10 pr-4 text-xs outline-none focus:border-primary transition"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label="Clear search"
             >
-              <X className="size-3.5" />
+              <GoogleIcon name="close" className="text-[16px]" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Category Pills */}
+      {/* Category Filter Tabs */}
       <div className="mt-6 flex flex-wrap gap-2 border-b border-border/50 pb-4">
         {categories.map((cat) => (
           <button
             key={cat.id}
             onClick={() => setActiveCategory(cat.id)}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+            className={`rounded-[8px] px-4 py-1.5 text-xs font-medium transition ${
               activeCategory === cat.id
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "bg-secondary text-secondary-foreground hover:bg-primary/15"
@@ -479,121 +465,118 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
       </div>
 
       {/* Template Cards Grid */}
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((item) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.id}
-              className="group relative flex flex-col justify-between rounded-3xl border bg-background p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-paper"
-            >
-              <div>
-                {/* Card Top: Icon & Badge */}
-                <div className="flex items-start justify-between gap-2">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary transition group-hover:scale-105">
-                    <Icon className="size-5" />
+      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((item) => (
+          <div
+            key={item.id}
+            className="group relative flex flex-col justify-between rounded-[12px] border border-border bg-background p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-paper"
+          >
+            <div>
+              {/* Card Top: Google Icon & Unboxed Metadata */}
+              <div className="flex items-start justify-between gap-2">
+                <span className="grid size-11 place-items-center rounded-[10px] bg-secondary text-primary transition group-hover:scale-105">
+                  <GoogleIcon name={item.icon} filled className="text-[22px]" />
+                </span>
+                <div className="flex flex-col items-end gap-0.5 text-right text-[11px]">
+                  <span className="font-semibold text-primary">
+                    {item.badge}
                   </span>
-                  <div className="flex flex-col items-end gap-1">
-                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                      {item.badge}
-                    </span>
-                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Clock className="size-3" /> {item.timeEstimate}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Title & Description */}
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground group-hover:text-primary transition">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                  {item.shortDesc}
-                </p>
-
-                {/* Miniature Realistic Paper Thumbnail */}
-                <div
-                  onClick={() => setPreviewTemplate(item)}
-                  className="mt-4 cursor-pointer overflow-hidden rounded-2xl border border-border/80 bg-paper p-3 text-[10px] leading-snug text-paper-ink shadow-inner transition hover:border-primary/40 hover:bg-paper/90"
-                  title="Click to preview full document sample"
-                >
-                  <div className="flex items-center justify-between pb-1.5 border-b border-border/40 text-[9px] font-semibold text-muted-foreground">
-                    <span className="truncate max-w-[140px] uppercase tracking-wider">
-                      {item.categoryLabel}
-                    </span>
-                    <span className="flex items-center gap-1 text-primary">
-                      <Eye className="size-3" /> Preview
-                    </span>
-                  </div>
-
-                  {item.sampleLetter.isText ? (
-                    <div className="mt-2 font-doc line-clamp-4 text-[10px] opacity-80 whitespace-pre-wrap">
-                      {item.sampleLetter.rawText?.slice(0, 200)}…
-                    </div>
-                  ) : (
-                    <div className="mt-2 space-y-1 font-doc opacity-85">
-                      <div className="text-right text-[9px] text-muted-foreground">
-                        {item.sampleLetter.from[0]} • {item.sampleLetter.date}
-                      </div>
-                      <div className="font-semibold text-[9px] text-foreground">
-                        {item.sampleLetter.to[0]}
-                      </div>
-                      <div className="font-bold underline text-[9px] text-primary truncate">
-                        {item.sampleLetter.subject}
-                      </div>
-                      <p className="line-clamp-2 text-[9px] text-muted-foreground italic">
-                        "{item.sampleLetter.paragraphs[0]}"
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Inclusions Checklist */}
-                <div className="mt-4 space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Format Inclusions:
-                  </p>
-                  {item.inclusions.slice(0, 3).map((inc, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-xs text-foreground/80">
-                      <Check className="size-3.5 shrink-0 text-primary" />
-                      <span className="truncate">{inc}</span>
-                    </div>
-                  ))}
+                  <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
+                    <GoogleIcon name="schedule" className="text-[13px]" /> {item.timeEstimate}
+                  </span>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 pt-4 border-t border-border/60 flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 rounded-xl text-xs font-semibold gap-1.5"
-                  onClick={() => setPreviewTemplate(item)}
-                >
-                  <Eye className="size-3.5" /> View Sample
-                </Button>
-                <Button
-                  size="sm"
-                  className="flex-1 rounded-xl bg-gradient-primary text-xs font-semibold gap-1 text-primary-foreground"
-                  onClick={() => onSelectTemplate(item.typeId)}
-                >
-                  Use Template <ArrowRight className="size-3.5" />
-                </Button>
+              {/* Title & Description */}
+              <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                {item.shortDesc}
+              </p>
+
+              {/* Miniature Realistic Paper Thumbnail */}
+              <div
+                onClick={() => setPreviewTemplate(item)}
+                className="mt-4 cursor-pointer overflow-hidden rounded-[10px] border border-border/80 bg-paper p-3 text-[10px] leading-snug text-paper-ink shadow-inner transition hover:border-primary/40 hover:bg-paper/90"
+                title="Click to preview full document sample"
+              >
+                <div className="flex items-center justify-between pb-1.5 border-b border-border/40 text-[9px] font-semibold text-muted-foreground">
+                  <span className="truncate max-w-[140px]">
+                    {item.categoryLabel}
+                  </span>
+                  <span className="flex items-center gap-1 text-primary">
+                    <GoogleIcon name="visibility" className="text-[12px]" /> Preview
+                  </span>
+                </div>
+
+                {item.sampleLetter.isText ? (
+                  <div className="mt-2 font-doc line-clamp-4 text-[10px] opacity-80 whitespace-pre-wrap">
+                    {item.sampleLetter.rawText?.slice(0, 200)}…
+                  </div>
+                ) : (
+                  <div className="mt-2 space-y-1 font-doc opacity-85">
+                    <div className="text-right text-[9px] text-muted-foreground">
+                      {item.sampleLetter.from[0]} · {item.sampleLetter.date}
+                    </div>
+                    <div className="font-semibold text-[9px] text-foreground">
+                      {item.sampleLetter.to[0]}
+                    </div>
+                    <div className="font-bold underline text-[9px] text-primary truncate">
+                      {item.sampleLetter.subject}
+                    </div>
+                    <p className="line-clamp-2 text-[9px] text-muted-foreground italic">
+                      "{item.sampleLetter.paragraphs[0]}"
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Inclusions Checklist */}
+              <div className="mt-4 space-y-1.5">
+                <p className="text-[11px] font-semibold text-muted-foreground">
+                  Format inclusions
+                </p>
+                {item.inclusions.slice(0, 3).map((inc, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs text-foreground/80">
+                    <GoogleIcon name="check" className="text-[14px] text-primary" />
+                    <span className="truncate">{inc}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          );
-        })}
+
+            {/* Action Buttons */}
+            <div className="mt-6 pt-4 border-t border-border/60 flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1 rounded-[8px] text-xs font-semibold gap-1.5"
+                onClick={() => setPreviewTemplate(item)}
+              >
+                <GoogleIcon name="visibility" className="text-[15px]" /> View Sample
+              </Button>
+              <Button
+                size="sm"
+                className="flex-1 rounded-[8px] bg-gradient-primary text-xs font-semibold gap-1.5 text-primary-foreground"
+                onClick={() => onSelectTemplate(item.typeId)}
+              >
+                Use Template <GoogleIcon name="arrow_forward" className="text-[15px]" />
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {filtered.length === 0 && (
         <div className="py-12 text-center">
-          <Search className="mx-auto size-8 text-muted-foreground" />
+          <GoogleIcon name="search" className="mx-auto text-[32px] text-muted-foreground" />
           <h3 className="mt-3 font-display text-base font-bold">No templates match "{searchQuery}"</h3>
           <p className="mt-1 text-xs text-muted-foreground">Try searching for HELSB, CV, job, or invoice.</p>
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 rounded-xl"
+            className="mt-3 rounded-[8px]"
             onClick={() => {
               setSearchQuery("");
               setActiveCategory("all");
@@ -611,17 +594,18 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
           onClick={() => setPreviewTemplate(null)}
         >
           <div
-            className="w-full max-w-2xl my-6 rounded-3xl border bg-card p-6 shadow-paper flex flex-col max-h-[90vh]"
+            className="w-full max-w-2xl my-6 rounded-[16px] border bg-card p-6 shadow-paper flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-border/60">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-semibold text-primary">
                     {previewTemplate.badge}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span aria-hidden="true" className="text-muted-foreground">·</span>
+                  <span className="text-muted-foreground">
                     {previewTemplate.categoryLabel}
                   </span>
                 </div>
@@ -631,9 +615,10 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
               </div>
               <button
                 onClick={() => setPreviewTemplate(null)}
-                className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                aria-label="Close template preview"
+                className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition"
               >
-                <X className="size-5" />
+                <GoogleIcon name="close" className="text-[20px]" />
               </button>
             </div>
 
@@ -698,7 +683,7 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl gap-1 text-xs"
+                  className="rounded-[8px] gap-1.5 text-xs"
                   onClick={() => {
                     const text = previewTemplate.sampleLetter.isText
                       ? previewTemplate.sampleLetter.rawText || ""
@@ -720,12 +705,12 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
                     handleCopyText(text);
                   }}
                 >
-                  <Copy className="size-3.5" /> Copy Sample
+                  <GoogleIcon name="content_copy" className="text-[15px]" /> Copy Sample
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl gap-1 text-xs"
+                  className="rounded-[8px] gap-1.5 text-xs"
                   onClick={() => {
                     const text = previewTemplate.sampleLetter.isText
                       ? previewTemplate.sampleLetter.rawText || ""
@@ -747,20 +732,20 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
                     handleDownloadPdf(text, previewTemplate.title);
                   }}
                 >
-                  <Download className="size-3.5 text-primary" /> Download Sample PDF
+                  <GoogleIcon name="download" className="text-[15px] text-primary" /> Download Sample PDF
                 </Button>
               </div>
 
               <Button
                 size="sm"
-                className="rounded-xl bg-gradient-primary gap-1.5 font-semibold text-primary-foreground ml-auto"
+                className="rounded-[8px] bg-gradient-primary gap-1.5 font-semibold text-primary-foreground ml-auto"
                 onClick={() => {
                   const type = previewTemplate.typeId;
                   setPreviewTemplate(null);
                   onSelectTemplate(type);
                 }}
               >
-                Use this template <ArrowRight className="size-4" />
+                Use this template <GoogleIcon name="arrow_forward" className="text-[15px]" />
               </Button>
             </div>
           </div>

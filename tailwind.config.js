@@ -28,8 +28,8 @@ export default {
         'paper-ink': 'var(--paper-ink)',
       },
       fontFamily: {
-        sans: ['Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Bricolage Grotesque', 'Figtree', 'sans-serif'],
+        sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"DM Sans"', 'sans-serif'],
         doc: ['Carlito', 'Calibri', 'Source Sans 3', 'sans-serif'],
       },
       borderRadius: {

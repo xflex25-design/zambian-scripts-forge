@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Mic, Pencil, RotateCcw, Save, Sparkles, Undo2, CheckCircle2, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { Paper } from "@/components/Paper";
 import { Button } from "@/components/Button";
 import { DocIcon } from "@/components/DocIcon";
@@ -53,7 +54,7 @@ export function Create() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
 
   const qs = t ? visibleQuestions(t, answers) : [];
   const q = qs[Math.min(step, qs.length - 1)];
@@ -64,24 +65,6 @@ export function Create() {
   };
   const speech = useSpeech((txt) => set((value ? value + " " : "") + txt));
   const preview = useMemo(() => (t ? previewDoc(t, answers) : null), [t, answers]);
-
-  // Enforce sign in before creating documents
-  useEffect(() => {
-    if (!loading && !user) {
-      toast.info("Please sign in or create an account to start creating documents.");
-      const searchStr = route.search.toString();
-      const currentUrl = route.path + (searchStr ? `?${searchStr}` : "");
-      navigate(`/login?redirect=${encodeURIComponent(currentUrl)}`);
-    }
-  }, [loading, user, route.path, route.search]);
-
-  if (loading || !user) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-hero">
-        <Loader2 className="size-6 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   if (!t) {
     return (
@@ -210,6 +193,19 @@ export function Create() {
     };
 
     const saveToAccount = async () => {
+      if (!user) {
+        try {
+          localStorage.setItem(
+            "zalemba_pending_doc",
+            JSON.stringify({ title: doc.subject || t.title, content: text })
+          );
+        } catch {
+          // ignore storage errors
+        }
+        toast.info("Sign in or create a free account to save this document online.");
+        navigate(`/login?redirect=${encodeURIComponent("/account")}`);
+        return;
+      }
       setSaving(true);
       try {
         if (savedDocId) {
@@ -281,13 +277,15 @@ export function Create() {
               >
                 {saving ? <Loader2 className="animate-spin" /> : <Save />} {savedDocId ? "Save updates to account" : "Save to my account"}
               </Button>
-              <Button
-                variant="outline"
-                className="h-11 w-full justify-start rounded-2xl bg-card"
-                onClick={() => navigate("/account")}
-              >
-                <FileText className="size-4 text-primary" /> View all saved documents
-              </Button>
+              {user && (
+                <Button
+                  variant="outline"
+                  className="h-11 w-full justify-start rounded-2xl bg-card"
+                  onClick={() => navigate("/account")}
+                >
+                  <FileText className="size-4 text-primary" /> View all saved documents
+                </Button>
+              )}
               <Button variant="outline" className="h-11 w-full justify-start rounded-2xl bg-card" onClick={() => { navigator.clipboard.writeText(text); toast.success("Copied"); }}><Copy /> Copy text</Button>
               <Button variant="outline" className="h-11 w-full justify-start rounded-2xl bg-card" onClick={() => { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }}>
                 <MessageCircle /> Share on WhatsApp
@@ -310,6 +308,7 @@ export function Create() {
             </aside>
           </div>
         </main>
+        <Footer />
       </div>
     );
   }
@@ -369,6 +368,7 @@ export function Create() {
           {preview && <Paper doc={preview} live className="max-w-[560px] origin-top" />}
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

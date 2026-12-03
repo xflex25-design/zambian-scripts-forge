@@ -167,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (window.location.hash.includes("access_token=")) {
           const isRecovery = window.location.hash.includes("type=recovery");
           if (!isRecovery) {
-            window.history.replaceState(null, "", window.location.pathname + "#/account");
+            window.history.replaceState(null, "", "/account");
           }
         }
       }

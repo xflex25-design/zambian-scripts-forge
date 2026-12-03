@@ -213,7 +213,16 @@ export function Account() {
                 Signed in as <span className="font-semibold text-foreground">{user.email}</span>
               </p>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-2xl bg-card gap-1.5"
+                onClick={() => navigate("/templates")}
+              >
+                <FileText className="size-3.5 text-primary" />
+                Templates
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

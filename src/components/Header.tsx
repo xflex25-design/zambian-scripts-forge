@@ -1,23 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  LogIn,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  X,
-  Home,
-  Briefcase,
-  GraduationCap,
-  FileText,
-  ScanText,
-  Receipt,
-  Layers,
-} from "lucide-react";
 import { toast } from "sonner";
 import { navigate, useRoute } from "@/lib/router";
 import { useAuth } from "@/lib/auth";
 import { countDocuments } from "@/lib/saved";
 import { BrandLogo } from "@/components/BrandLogo";
+import { GoogleIcon } from "@/components/GoogleIcon";
 
 export function Header() {
   const route = useRoute();
@@ -64,54 +51,47 @@ export function Header() {
 
   const handleNavDoc = (id: string) => {
     setMenuOpen(false);
-    if (!user) {
-      toast.info("Please sign in or create an account to start creating documents.");
-      navigate(`/login?redirect=${encodeURIComponent(`/create/${id}`)}`);
-      return;
-    }
     navigate(`/create/${id}`);
   };
 
   const handleTemplatesClick = () => {
     setMenuOpen(false);
-    if (route.path !== "/") {
-      navigate("/");
-      setTimeout(() => {
-        document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" });
-      }, 80);
-    } else {
-      document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" });
+    if (!user) {
+      toast.info("Please sign in or create an account to browse templates.");
+      navigate("/login?redirect=/templates");
+      return;
     }
+    navigate("/templates");
   };
 
   const toolItems = [
     {
       label: "Job Letter",
-      icon: Briefcase,
+      icon: "work",
       active: route.path === "/create/job-application",
       onClick: () => handleNavDoc("job-application"),
     },
     {
       label: "HELSB Appeal",
-      icon: GraduationCap,
+      icon: "school",
       active: route.path === "/create/helsb",
       onClick: () => handleNavDoc("helsb"),
     },
     {
       label: "CV Builder",
-      icon: FileText,
+      icon: "description",
       active: route.path === "/create/cv",
       onClick: () => handleNavDoc("cv"),
     },
     {
       label: "Business Invoice",
-      icon: Receipt,
+      icon: "receipt_long",
       active: route.path === "/create/business",
       onClick: () => handleNavDoc("business"),
     },
     {
       label: "Image to Text",
-      icon: ScanText,
+      icon: "document_scanner",
       active: route.path === "/image-to-text",
       onClick: () => {
         setMenuOpen(false);
@@ -120,8 +100,8 @@ export function Header() {
     },
     {
       label: "Templates",
-      icon: Layers,
-      active: false,
+      icon: "layers",
+      active: route.path === "/templates",
       onClick: handleTemplatesClick,
     },
   ];
@@ -147,7 +127,7 @@ export function Header() {
                   data-testid="header-account-btn"
                   className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90"
                 >
-                  <LayoutGrid className="size-4" />
+                  <GoogleIcon name="grid_view" className="text-[18px]" />
                   My documents{count !== null && count > 0 ? ` (${count})` : ""}
                 </button>
                 <button
@@ -159,7 +139,7 @@ export function Header() {
                   className="hidden sm:flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-border px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/40"
                   aria-label="Log out"
                 >
-                  <LogOut className="size-4" />
+                  <GoogleIcon name="logout" className="text-[18px]" />
                   Log out
                 </button>
               </>
@@ -181,7 +161,7 @@ export function Header() {
               aria-expanded={menuOpen}
               className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition hover:bg-secondary/80"
             >
-              {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+              <GoogleIcon name={menuOpen ? "close" : "menu"} className="text-[24px]" />
             </button>
           </div>
         </div>
@@ -198,31 +178,31 @@ export function Header() {
                   }}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <Home className="size-4 text-primary" /> Homepage
+                  <GoogleIcon name="home" className="text-[19px] text-primary" /> Homepage
                 </button>
                 <button
                   onClick={() => handleNavDoc("job-application")}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <Briefcase className="size-4 text-primary" /> Job Application Letter
+                  <GoogleIcon name="work" className="text-[19px] text-primary" /> Job Application Letter
                 </button>
                 <button
                   onClick={() => handleNavDoc("helsb")}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <GraduationCap className="size-4 text-primary" /> HELSB Loan Appeal
+                  <GoogleIcon name="school" className="text-[19px] text-primary" /> HELSB Loan Appeal
                 </button>
                 <button
                   onClick={() => handleNavDoc("cv")}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <FileText className="size-4 text-primary" /> Zambian CV Builder
+                  <GoogleIcon name="description" className="text-[19px] text-primary" /> Zambian CV Builder
                 </button>
                 <button
                   onClick={() => handleNavDoc("business")}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <Receipt className="size-4 text-primary" /> Quotation &amp; Invoice
+                  <GoogleIcon name="receipt_long" className="text-[19px] text-primary" /> Quotation &amp; Invoice
                 </button>
                 <button
                   onClick={() => {
@@ -231,14 +211,69 @@ export function Header() {
                   }}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <ScanText className="size-4 text-primary" /> Image to Text
+                  <GoogleIcon name="document_scanner" className="text-[19px] text-primary" /> Image to Text
                 </button>
                 <button
                   onClick={handleTemplatesClick}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
-                  <Layers className="size-4 text-primary" /> Document Templates
+                  <GoogleIcon name="layers" className="text-[19px] text-primary" /> Document Templates
                 </button>
+                <a
+                  href="/landing/zambian-letter-format"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    navigate("/landing/zambian-letter-format");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="menu_book" className="text-[19px] text-primary" /> Letter Guides &amp; Samples
+                </a>
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    navigate("/about");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="info" className="text-[19px] text-primary" /> About Zalemba
+                </a>
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    navigate("/contact");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="mail" className="text-[19px] text-primary" /> Contact Us
+                </a>
+                <a
+                  href="/privacy-policy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    navigate("/privacy-policy");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="policy" className="text-[19px] text-primary" /> Privacy Policy
+                </a>
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    navigate("/terms");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="gavel" className="text-[19px] text-primary" /> Terms of Service
+                </a>
                 {user ? (
                   <button
                     onClick={() => {
@@ -248,7 +283,7 @@ export function Header() {
                     }}
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive transition hover:bg-destructive/10 sm:hidden"
                   >
-                    <LogOut className="size-4" /> Log out
+                    <GoogleIcon name="logout" className="text-[19px]" /> Log out
                   </button>
                 ) : (
                   <button
@@ -258,7 +293,7 @@ export function Header() {
                     }}
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-primary transition hover:bg-secondary/70"
                   >
-                    <LogIn className="size-4" /> Create free account
+                    <GoogleIcon name="login" className="text-[19px]" /> Create free account
                   </button>
                 )}
               </div>
@@ -267,34 +302,33 @@ export function Header() {
         )}
       </header>
 
-      {/* Scrollable Tool Strip Inspired by Reference Screenshot */}
+      {/* Scrollable Tool Strip */}
       <nav
         aria-label="Document tools"
         className="border-b border-border/70 bg-card/85 backdrop-blur-sm"
       >
         <div className="mx-auto flex max-w-6xl items-center gap-7 overflow-x-auto px-5 py-3.5 [scrollbar-width:none] md:justify-center md:gap-9">
-          {toolItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={item.onClick}
-                className={`group flex shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium transition-colors sm:text-[15px] ${
-                  item.active
-                    ? "border-primary text-primary font-semibold"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+          {toolItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={item.onClick}
+              className={`group flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium transition-colors sm:text-[15px] ${
+                item.active
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <GoogleIcon
+                name={item.icon}
+                filled={item.active}
+                className={`text-[20px] transition-colors ${
+                  item.active ? "text-primary" : "text-foreground/70 group-hover:text-primary"
                 }`}
-              >
-                <Icon
-                  className={`size-5 shrink-0 transition-colors ${
-                    item.active ? "text-primary" : "text-foreground/70 group-hover:text-primary"
-                  }`}
-                />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+              />
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>
       </nav>
     </div>

@@ -1,4 +1,5 @@
 /** AI text generation using server-side Gemini (/api/generate). */
+import { supabase, isSupabaseConfigured } from "./supabase";
 
 export async function writeText(
   system: string,
@@ -8,9 +9,22 @@ export async function writeText(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30000);
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (isSupabaseConfigured) {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token && !token.startsWith("local_session_")) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      } catch {
+        // Proceed as guest if session lookup fails
+      }
+    }
+
     const response = await fetch("/api/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ system, prompt }),
       signal: controller.signal,
     });

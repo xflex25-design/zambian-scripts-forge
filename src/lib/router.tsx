@@ -6,15 +6,14 @@ export type RouteInfo = {
   search: URLSearchParams;
 };
 
-export function parseHash(): RouteInfo {
+export function parseLocation(): RouteInfo {
   const rawHash = window.location.hash.startsWith("#")
     ? window.location.hash.slice(1)
     : window.location.hash;
 
-  // Combine query parameters from window.location.search
   const search = new URLSearchParams(window.location.search);
 
-  // Check if hash contains Supabase auth fragment parameters (e.g. access_token=... or error=...)
+  // Handle Supabase auth fragment parameters (e.g. access_token=... or error=...)
   if (
     rawHash.includes("access_token=") ||
     rawHash.includes("type=recovery") ||
@@ -32,39 +31,26 @@ export function parseHash(): RouteInfo {
       window.location.search.includes("flow=recovery");
 
     if (errorDesc) {
-      return {
-        path: "/login",
-        params: {},
-        search,
-      };
+      return { path: "/login", params: {}, search };
     }
-
     if (isRecovery) {
-      return {
-        path: "/reset-password",
-        params: {},
-        search,
-      };
+      return { path: "/reset-password", params: {}, search };
     }
-
-    return {
-      path: "/account",
-      params: {},
-      search,
-    };
+    return { path: "/account", params: {}, search };
   }
 
-  // Handle standard hash route like "#/login?redirect=..." or "#create/letter"
-  const normalized = rawHash.startsWith("/") ? rawHash : "/" + rawHash;
-  const [pathPart, queryPart] = normalized.split("?");
-  const path = pathPart || "/";
-
-  if (queryPart) {
-    const hashParams = new URLSearchParams(queryPart);
-    hashParams.forEach((val, key) => search.set(key, val));
+  // Backward-compatible support for legacy "#/..." hash links
+  if (rawHash.startsWith("/")) {
+    const [pathPart, queryPart] = rawHash.split("?");
+    const path = pathPart || "/";
+    if (queryPart) {
+      const hashParams = new URLSearchParams(queryPart);
+      hashParams.forEach((val, key) => search.set(key, val));
+    }
+    return { path, params: {}, search };
   }
 
-  // Also check if flow=recovery was in the search params
+  const path = window.location.pathname || "/";
   if (search.get("flow") === "recovery" && path === "/") {
     return { path: "/reset-password", params: {}, search };
   }
@@ -72,12 +58,28 @@ export function parseHash(): RouteInfo {
   return { path, params: {}, search };
 }
 
-let currentRoute: RouteInfo = parseHash();
+let currentRoute: RouteInfo = typeof window !== "undefined" ? parseLocation() : { path: "/", params: {}, search: new URLSearchParams() };
 const listeners = new Set<() => void>();
+
+function notifyRouteChange(scrollTop = true) {
+  currentRoute = parseLocation();
+  if (scrollTop) {
+    window.scrollTo(0, 0);
+  }
+  listeners.forEach((l) => l());
+}
 
 export function navigate(to: string) {
   const cleanTo = to.startsWith("#") ? to.slice(1) : to;
-  window.location.hash = cleanTo.startsWith("/") ? cleanTo : "/" + cleanTo;
+  const target = cleanTo.startsWith("/") ? cleanTo : "/" + cleanTo;
+
+  if (typeof window !== "undefined") {
+    const current = window.location.pathname + window.location.search;
+    if (current !== target || window.location.hash) {
+      window.history.pushState(null, "", target);
+    }
+    notifyRouteChange(true);
+  }
 }
 
 export function useRoute(): RouteInfo {
@@ -108,9 +110,13 @@ export function matchRoute(pattern: string, path: string): Record<string, string
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("hashchange", () => {
-    currentRoute = parseHash();
-    window.scrollTo(0, 0);
-    listeners.forEach((l) => l());
-  });
+  // Clean up legacy #/... hash URLs into clean History paths on initial load
+  if (window.location.hash.startsWith("#/")) {
+    const clean = window.location.hash.slice(1);
+    window.history.replaceState(null, "", clean);
+    currentRoute = parseLocation();
+  }
+
+  window.addEventListener("popstate", () => notifyRouteChange(true));
+  window.addEventListener("hashchange", () => notifyRouteChange(true));
 }
