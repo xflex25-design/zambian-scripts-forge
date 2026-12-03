@@ -54,7 +54,24 @@ export function Create() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      toast.info("Please sign in or create an account to start generating documents.");
+      const searchStr = route.search.toString();
+      const currentUrl = route.path + (searchStr ? `?${searchStr}` : "");
+      navigate(`/login?redirect=${encodeURIComponent(currentUrl)}`);
+    }
+  }, [loading, user, route.path, route.search]);
+
+  if (loading || !user) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-hero">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   const qs = t ? visibleQuestions(t, answers) : [];
   const q = qs[Math.min(step, qs.length - 1)];

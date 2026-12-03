@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ScanText, Upload, Loader2, Copy, Download, Trash2, RefreshCw, ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
@@ -6,14 +6,31 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/Button";
 import { DOC_TYPES } from "@/lib/documents";
 import { navigate } from "@/lib/router";
+import { useAuth } from "@/lib/auth";
 
 export function ImageToText() {
+  const { user, loading } = useAuth();
   const [image, setImage] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      toast.info("Please sign in or create an account to use the Image to Text generator.");
+      navigate(`/login?redirect=${encodeURIComponent("/image-to-text")}`);
+    }
+  }, [loading, user]);
+
+  if (loading || !user) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-hero">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   const onFile = (file: File) => {
     if (!file.type.match(/image\/(jpeg|jpg|png|webp)/i)) {

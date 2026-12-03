@@ -108,8 +108,8 @@ export function Header() {
 
   return (
     <div ref={menuRef} className="relative">
-      {/* Primary Bar */}
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-card/95 backdrop-blur">
+      {/* Primary Bar with 3D beveled edge */}
+      <header className="sticky top-0 z-30 border-b-2 border-primary/25 bg-card/95 shadow-[0_4px_12px_rgba(0,0,0,0.06)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:py-4.5">
           <button
             onClick={() => navigate("/")}
@@ -302,33 +302,45 @@ export function Header() {
         )}
       </header>
 
-      {/* Scrollable Tool Strip */}
+      {/* Scrollable Breadcrumb / Category Navigation Bar */}
       <nav
         aria-label="Document tools"
-        className="border-b border-border/70 bg-card/85 backdrop-blur-sm"
+        className="border-b border-border/80 bg-card/95 shadow-xs backdrop-blur-sm"
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-7 overflow-x-auto px-5 py-3.5 [scrollbar-width:none] md:justify-center md:gap-9">
-          {toolItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={item.onClick}
-              className={`group flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium transition-colors sm:text-[15px] ${
-                item.active
-                  ? "border-primary text-primary font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <GoogleIcon
-                name={item.icon}
-                filled={item.active}
-                className={`text-[20px] transition-colors ${
-                  item.active ? "text-primary" : "text-foreground/70 group-hover:text-primary"
-                }`}
-              />
-              <span>{item.label}</span>
-            </button>
-          ))}
+        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] md:justify-center">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
+          >
+            <GoogleIcon name="home" className="text-[16px]" />
+            <span>Home</span>
+          </button>
+          {toolItems.map((item, idx) => {
+            const isLast = idx === toolItems.length - 1;
+            return (
+              <div key={item.label} className="flex shrink-0 items-center gap-2">
+                <GoogleIcon name="chevron_right" className="text-[15px] text-muted-foreground/60" />
+                <button
+                  type="button"
+                  onClick={item.onClick}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    item.active
+                      ? "bg-primary text-primary-foreground shadow-soft"
+                      : "border border-border/80 bg-card text-foreground shadow-xs hover:border-primary/40 hover:bg-secondary/40"
+                  }`}
+                >
+                  <GoogleIcon
+                    name={item.icon}
+                    filled={item.active}
+                    className={`text-[16px] ${item.active ? "text-primary-foreground" : "text-primary"}`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              </div>
+            );
+          })}
+
         </div>
       </nav>
     </div>
