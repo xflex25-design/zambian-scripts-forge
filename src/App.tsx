@@ -91,11 +91,12 @@ function App() {
     setMeta(route.path);
   }, [route.path]);
 
+  const createRouteMatch = matchRoute("/create/$type", route.path);
   let page: React.ReactNode;
   if (route.path === "/") {
     page = <Home />;
-  } else if (matchRoute("/create/$type", route.path)) {
-    page = <Create />;
+  } else if (createRouteMatch) {
+    page = <Create key={createRouteMatch.type} />;
   } else if (route.path === "/image-to-text") {
     page = <ImageToText />;
   } else if (matchRoute("/landing/$slug", route.path)) {

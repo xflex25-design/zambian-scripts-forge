@@ -1,10 +1,13 @@
-/** AI text generation supporting server-side Gemini (/api/generate), OpenRouter, and client fallbacks. */
+/** AI text generation using server-side Gemini (/api/generate). */
 
-export async function writeText(system: string, prompt: string): Promise<string> {
-  // 1. Primary: Call server-side Gemini API (/api/generate)
+export async function writeText(
+  system: string,
+  prompt: string,
+  options?: { allowRouteFallback?: boolean }
+): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -12,75 +15,102 @@ export async function writeText(system: string, prompt: string): Promise<string>
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (response.ok) {
-      const data = (await response.json()) as { text?: string; error?: string };
-      if (data.text) {
-        return data.text.trim();
-      }
-    }
-  } catch {
-    // Server endpoint not reachable or network error, proceed to fallback
-  }
+    const data = (await response.json().catch(() => ({}))) as { text?: string; error?: string };
 
-  // 2. Secondary: If OpenRouter API key is configured in env, attempt OpenRouter
-  const openRouterKey =
-    typeof import.meta !== "undefined" && import.meta.env
-      ? import.meta.env["VITE_OPENROUTER_API_KEY"]
-      : undefined;
-  if (openRouterKey) {
-    try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${openRouterKey}`,
-          "HTTP-Referer": typeof window !== "undefined" ? window.location.origin : "https://zalemba.app",
-          "X-Title": "Zalemba",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content: prompt },
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0.4,
-          max_tokens: 8192,
-        }),
-      });
-      if (response.ok) {
-        const result = (await response.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        const text = result.choices?.[0]?.message?.content?.trim();
-        if (text) return text;
-      }
-    } catch {
-      // Proceed to rule-based fallback
+    if (response.ok && data.text) {
+      return data.text.trim();
     }
-  }
 
-  // 3. Fallback: Generate structured Zambian document tailored precisely to user facts
-  return generateClientFallback(prompt);
+    if (options?.allowRouteFallback) {
+      return generateClientFallback(prompt);
+    }
+
+    throw new Error(data.error || "Failed to generate document. Please try again.");
+  } catch (err) {
+    clearTimeout(timer);
+    if (options?.allowRouteFallback) {
+      return generateClientFallback(prompt);
+    }
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("The request timed out. Please try again.");
+    }
+    throw err;
+  }
 }
 
 function generateClientFallback(prompt: string): string {
   // Check if this is a recommendation request
   if (prompt.includes("Need:") && prompt.includes("Types:")) {
-    const lower = prompt.toLowerCase();
-    if (lower.includes("loan") || lower.includes("bursary") || lower.includes("helsb") || lower.includes("student")) {
+    const needMatch = prompt.match(/Need:\s*"([^"]*)"/i);
+    const lower = (needMatch?.[1] ?? prompt.split("Types:")[0]).toLowerCase();
+
+    if (
+      lower.includes("helsb") ||
+      lower.includes("bursary") ||
+      lower.includes("student loan") ||
+      lower.includes("second selection") ||
+      lower.includes("loan") ||
+      lower.includes("scholarship")
+    ) {
       return JSON.stringify({ type: "helsb", label: "Student / HELSB Loan Letter" });
     }
-    if (lower.includes("cv") || lower.includes("curriculum vitae") || lower.includes("resume")) {
+    if (/\bcv\b/.test(lower) || lower.includes("curriculum vitae") || lower.includes("resume")) {
       return JSON.stringify({ type: "cv", label: "Curriculum Vitae" });
     }
-    if (lower.includes("school") || lower.includes("grade") || lower.includes("head teacher")) {
+    if (
+      lower.includes("head teacher") ||
+      lower.includes("headteacher") ||
+      lower.includes("pupil") ||
+      lower.includes("grade ") ||
+      lower.includes("school")
+    ) {
       return JSON.stringify({ type: "school-letter", label: "School Application / Request Letter" });
     }
-    if (lower.includes("quote") || lower.includes("invoice") || lower.includes("business") || lower.includes("debt")) {
+    if (
+      lower.includes("quote") ||
+      lower.includes("quotation") ||
+      lower.includes("invoice") ||
+      lower.includes("receipt") ||
+      lower.includes("debt") ||
+      lower.includes("business") ||
+      lower.includes("kwacha") ||
+      lower.includes("zmw")
+    ) {
       return JSON.stringify({ type: "business", label: "Business Quotation / Invoice" });
     }
-    return JSON.stringify({ type: "job-application", label: "Job Application Letter" });
+    if (
+      lower.includes("resign") ||
+      lower.includes("leave") ||
+      lower.includes("complaint") ||
+      lower.includes("rent") ||
+      lower.includes("landlord") ||
+      lower.includes("council") ||
+      lower.includes("ministry") ||
+      lower.includes("reference") ||
+      lower.includes("declaration") ||
+      lower.includes("apology") ||
+      lower.includes("permission") ||
+      lower.includes("sponsorship")
+    ) {
+      return JSON.stringify({ type: "other-letter", label: "Formal Letter" });
+    }
+    if (
+      lower.includes("job") ||
+      lower.includes("employ") ||
+      lower.includes("vacancy") ||
+      lower.includes("position") ||
+      lower.includes("cashier") ||
+      lower.includes("sales assistant") ||
+      lower.includes("driver") ||
+      lower.includes("clerk") ||
+      lower.includes("intern") ||
+      lower.includes("cover letter") ||
+      lower.includes("work") ||
+      lower.includes("apply")
+    ) {
+      return JSON.stringify({ type: "job-application", label: "Job Application Letter" });
+    }
+    return JSON.stringify({ type: "other-letter", label: "Formal Letter" });
   }
 
   const pLower = prompt.toLowerCase();

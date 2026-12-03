@@ -17,7 +17,6 @@ import {
   School,
   Building2,
   Receipt,
-  Layers,
 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { toast } from "sonner";
@@ -426,14 +425,14 @@ export function TemplateBrowser({ onSelectTemplate }: { onSelectTemplate: (typeI
   };
 
   return (
-    <section className="mt-16 rounded-[2.5rem] border bg-card/60 p-6 backdrop-blur-md shadow-soft sm:p-10">
+    <section id="templates" className="mt-16 rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
       {/* Header & Title */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            <Layers className="size-3.5" /> Template Browser
-          </span>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-4xl text-foreground">
+          <p className="text-xs font-semibold tracking-wide text-primary">
+            Template Browser
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-4xl text-foreground">
             Explore Zambian Document Formats
           </h2>
           <p className="mt-1 text-sm text-muted-foreground max-w-xl">

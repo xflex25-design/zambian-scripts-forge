@@ -1,28 +1,52 @@
-import { useEffect, useState } from "react";
-import { Home, ScanText, LogIn, LayoutGrid, LogOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  LogIn,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  X,
+  Home,
+  Briefcase,
+  GraduationCap,
+  FileText,
+  ScanText,
+  Receipt,
+  Layers,
+} from "lucide-react";
 import { toast } from "sonner";
-import { DOC_TYPES } from "@/lib/documents";
-import { DocIcon } from "@/components/DocIcon";
 import { navigate, useRoute } from "@/lib/router";
 import { useAuth } from "@/lib/auth";
 import { countDocuments } from "@/lib/saved";
-
-function Flag() {
-  return (
-    <span className="relative inline-block h-5 w-7 overflow-hidden rounded-[4px] bg-primary">
-      <span className="absolute bottom-0 right-0 flex h-3 w-3">
-        <span className="w-1/3 bg-destructive" />
-        <span className="w-1/3 bg-paper-ink" />
-        <span className="w-1/3 bg-accent" />
-      </span>
-    </span>
-  );
-}
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function Header() {
   const route = useRoute();
   const { user, signOut } = useAuth();
   const [count, setCount] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [route.path]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!user) {
@@ -38,12 +62,8 @@ export function Header() {
     };
   }, [user, route.path]);
 
-  const isActive = (path: string) => {
-    if (path === "/") return route.path === "/" && !route.params.type;
-    return route.path === path;
-  };
-
   const handleNavDoc = (id: string) => {
+    setMenuOpen(false);
     if (!user) {
       toast.info("Please sign in or create an account to start creating documents.");
       navigate(`/login?redirect=${encodeURIComponent(`/create/${id}`)}`);
@@ -52,74 +72,231 @@ export function Header() {
     navigate(`/create/${id}`);
   };
 
+  const handleTemplatesClick = () => {
+    setMenuOpen(false);
+    if (route.path !== "/") {
+      navigate("/");
+      setTimeout(() => {
+        document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" });
+      }, 80);
+    } else {
+      document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const toolItems = [
+    {
+      label: "Job Letter",
+      icon: Briefcase,
+      active: route.path === "/create/job-application",
+      onClick: () => handleNavDoc("job-application"),
+    },
+    {
+      label: "HELSB Appeal",
+      icon: GraduationCap,
+      active: route.path === "/create/helsb",
+      onClick: () => handleNavDoc("helsb"),
+    },
+    {
+      label: "CV Builder",
+      icon: FileText,
+      active: route.path === "/create/cv",
+      onClick: () => handleNavDoc("cv"),
+    },
+    {
+      label: "Business Invoice",
+      icon: Receipt,
+      active: route.path === "/create/business",
+      onClick: () => handleNavDoc("business"),
+    },
+    {
+      label: "Image to Text",
+      icon: ScanText,
+      active: route.path === "/image-to-text",
+      onClick: () => {
+        setMenuOpen(false);
+        navigate("/image-to-text");
+      },
+    },
+    {
+      label: "Templates",
+      icon: Layers,
+      active: false,
+      onClick: handleTemplatesClick,
+    },
+  ];
+
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <button onClick={() => navigate("/")} className="flex items-center gap-2 font-display text-xl font-bold">
-          <Flag /> Zalemba
-        </button>
-        {user ? (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate("/account")}
-              data-testid="header-account-btn"
-              className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground transition hover:bg-primary hover:text-primary-foreground"
-            >
-              <LayoutGrid className="size-3.5" /> My documents
-              {count !== null && count > 0 && (
-                <span
-                  data-testid="header-doc-count"
-                  className="ml-0.5 inline-grid min-w-[1.25rem] place-items-center rounded-full bg-background px-1.5 text-[10px] font-bold text-primary"
-                >
-                  {count}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => { void signOut(); navigate("/"); }}
-              data-testid="header-logout-btn"
-              className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition hover:border-primary/40"
-              aria-label="Log out"
-            >
-              <LogOut className="size-3.5" /> Log out
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => navigate("/login")}
-            data-testid="header-login-btn"
-            className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            <LogIn className="size-3.5" /> Log in
-          </button>
-        )}
-      </div>
-      <nav aria-label="Documents" className="mx-auto max-w-6xl overflow-x-auto px-5 pb-3 [scrollbar-width:none]">
-        <div className="flex w-max gap-2">
+    <div ref={menuRef} className="relative">
+      {/* Primary Bar */}
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-card/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:py-4.5">
           <button
             onClick={() => navigate("/")}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${isActive("/") ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40"}`}
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-2xl font-bold tracking-tight text-foreground"
           >
-            <Home className="size-4" /> Home
+            <BrandLogo className="h-9 w-auto" />
+            <span>Zalemba</span>
           </button>
-          {DOC_TYPES.filter((d) => d.popular).map((d) => (
+
+          <div className="flex shrink-0 items-center gap-3">
+            {user ? (
+              <>
+                <button
+                  onClick={() => navigate("/account")}
+                  data-testid="header-account-btn"
+                  className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90"
+                >
+                  <LayoutGrid className="size-4" />
+                  My documents{count !== null && count > 0 ? ` (${count})` : ""}
+                </button>
+                <button
+                  onClick={() => {
+                    void signOut();
+                    navigate("/");
+                  }}
+                  data-testid="header-logout-btn"
+                  className="hidden sm:flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-border px-4 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/40"
+                  aria-label="Log out"
+                >
+                  <LogOut className="size-4" />
+                  Log out
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => navigate("/login")}
+                data-testid="header-login-btn"
+                className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90"
+              >
+                Log in
+              </button>
+            )}
+
             <button
-              key={d.id}
-              onClick={() => handleNavDoc(d.id)}
-              className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-sm font-medium transition ${route.path === "/create" && route.params.type === d.id ? "border-primary bg-secondary text-secondary-foreground" : "bg-card hover:border-primary/40"}`}
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              data-testid="header-menu-btn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition hover:bg-secondary/80"
             >
-              <DocIcon id={d.id} emoji={d.emoji} className="size-7 rounded-full text-sm [&_img]:size-5" />
-              {d.title}
+              {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             </button>
-          ))}
-          <button
-            onClick={() => navigate("/image-to-text")}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${route.path === "/image-to-text" ? "border-primary bg-secondary text-secondary-foreground" : "bg-card hover:border-primary/40"}`}
-          >
-            <ScanText className="size-4" /> Image to Text
-          </button>
+          </div>
+        </div>
+
+        {/* Hamburger Menu Drawer */}
+        {menuOpen && (
+          <div className="border-t border-border/70 bg-card shadow-paper">
+            <div className="mx-auto max-w-6xl px-5 py-4">
+              <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <Home className="size-4 text-primary" /> Homepage
+                </button>
+                <button
+                  onClick={() => handleNavDoc("job-application")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <Briefcase className="size-4 text-primary" /> Job Application Letter
+                </button>
+                <button
+                  onClick={() => handleNavDoc("helsb")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GraduationCap className="size-4 text-primary" /> HELSB Loan Appeal
+                </button>
+                <button
+                  onClick={() => handleNavDoc("cv")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <FileText className="size-4 text-primary" /> Zambian CV Builder
+                </button>
+                <button
+                  onClick={() => handleNavDoc("business")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <Receipt className="size-4 text-primary" /> Quotation &amp; Invoice
+                </button>
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/image-to-text");
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <ScanText className="size-4 text-primary" /> Image to Text
+                </button>
+                <button
+                  onClick={handleTemplatesClick}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <Layers className="size-4 text-primary" /> Document Templates
+                </button>
+                {user ? (
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void signOut();
+                      navigate("/");
+                    }}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive transition hover:bg-destructive/10 sm:hidden"
+                  >
+                    <LogOut className="size-4" /> Log out
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate("/login?mode=signup");
+                    }}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-primary transition hover:bg-secondary/70"
+                  >
+                    <LogIn className="size-4" /> Create free account
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Scrollable Tool Strip Inspired by Reference Screenshot */}
+      <nav
+        aria-label="Document tools"
+        className="border-b border-border/70 bg-card/85 backdrop-blur-sm"
+      >
+        <div className="mx-auto flex max-w-6xl items-center gap-7 overflow-x-auto px-5 py-3.5 [scrollbar-width:none] md:justify-center md:gap-9">
+          {toolItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={item.onClick}
+                className={`group flex shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium transition-colors sm:text-[15px] ${
+                  item.active
+                    ? "border-primary text-primary font-semibold"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon
+                  className={`size-5 shrink-0 transition-colors ${
+                    item.active ? "text-primary" : "text-foreground/70 group-hover:text-primary"
+                  }`}
+                />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
-    </header>
+    </div>
   );
 }

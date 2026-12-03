@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 
 export function useSpeech(onText: (t: string) => void) {
   const [listening, setListening] = useState(false);
@@ -7,7 +8,7 @@ export function useSpeech(onText: (t: string) => void) {
   const toggle = () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert("Voice input isn't supported on this browser. Try Chrome on Android.");
+      toast.error("Voice input isn't supported on this browser. Try Chrome on Android.");
       return;
     }
     if (listening) {

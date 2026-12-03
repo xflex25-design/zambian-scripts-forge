@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/Button";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/lib/auth";
-import { navigate, useRoute } from "@/lib/router";
+import { navigate, useRoute, matchRoute } from "@/lib/router";
 import { saveDocument } from "@/lib/saved";
+import { getDocType } from "@/lib/documents";
 
 type Mode = "signin" | "signup" | "forgot";
 
@@ -26,7 +28,9 @@ export function Login() {
   const [confirmedEmailSent, setConfirmedEmailSent] = useState<string | null>(null);
   const [resetEmailSent, setResetEmailSent] = useState<string | null>(null);
 
-  const redirectUrl = route.search.get("redirect") || "/account";
+  const redirectUrl = route.search.get("redirect") || "/";
+  const createMatch = matchRoute("/create/$type", redirectUrl.split("?")[0]);
+  const selectedDoc = createMatch ? getDocType(createMatch.type) : undefined;
 
   // Check for error parameters in URL (e.g., from expired reset or confirmation link)
   useEffect(() => {
@@ -103,14 +107,15 @@ export function Login() {
   return (
     <div className="min-h-screen bg-hero">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <button onClick={() => navigate("/")} className="font-display text-xl font-bold">
-          Zalemba
+        <button onClick={() => navigate("/")} className="flex items-center gap-2 font-display text-xl font-bold">
+          <BrandLogo className="h-8 w-auto" />
+          <span>Zalemba</span>
         </button>
         <button
-          onClick={() => navigate(redirectUrl.startsWith("/create") ? redirectUrl : "/")}
+          onClick={() => navigate(user && redirectUrl.startsWith("/create") ? redirectUrl : "/")}
           className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-4" /> Back
+          <ArrowLeft className="size-4" /> Back to homepage
         </button>
       </header>
 
@@ -131,7 +136,7 @@ export function Login() {
                   className="h-12 w-full rounded-2xl bg-gradient-primary text-base"
                   onClick={() => navigate(redirectUrl)}
                 >
-                  Continue to {redirectUrl === "/account" ? "My documents" : "Document"}
+                  Continue to {redirectUrl === "/account" ? "My documents" : redirectUrl === "/" ? "Homepage" : selectedDoc ? selectedDoc.title : "Document"}
                 </Button>
                 <Button
                   variant="outline"
@@ -175,6 +180,13 @@ export function Login() {
                       </p>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {selectedDoc && (
+                <div className="mb-5 rounded-2xl border border-primary/20 bg-secondary/70 px-4 py-3 text-xs text-foreground">
+                  <span className="font-semibold text-primary">Selected document:</span>{" "}
+                  {selectedDoc.emoji} {selectedDoc.title} — sign in or create an account to continue.
                 </div>
               )}
 

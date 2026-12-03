@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Lock, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/Button";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/lib/auth";
 import { navigate } from "@/lib/router";
 
@@ -42,8 +43,9 @@ export function ResetPassword() {
   return (
     <div className="min-h-screen bg-hero">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <button onClick={() => navigate("/")} className="font-display text-xl font-bold">
-          Zalemba
+        <button onClick={() => navigate("/")} className="flex items-center gap-2 font-display text-xl font-bold">
+          <BrandLogo className="h-8 w-auto" />
+          <span>Zalemba</span>
         </button>
         <button
           onClick={() => navigate("/login")}

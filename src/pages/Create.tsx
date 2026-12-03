@@ -24,7 +24,27 @@ export function Create() {
   const ocrText = route.search.get("ocr") ?? undefined;
   const t = getDocType(type);
 
-  const [answers, setAnswers] = useState<Answers>(ocrText ? { extra: ocrText } : {});
+  const initialAnswers = useMemo<Answers>(() => {
+    const init: Answers = ocrText ? { extra: ocrText } : {};
+    if (note) {
+      const n = note.toLowerCase();
+      if (type === "business") {
+        if (n.includes("invoice")) init.docKind = "Invoice";
+        else if (n.includes("debt")) init.docKind = "Debt reminder";
+        else if (n.includes("quote") || n.includes("quotation")) init.docKind = "Quotation";
+      } else if (type === "other-letter") {
+        if (n.includes("resign")) init.letterKind = "Resignation letter";
+        else if (n.includes("leave")) init.letterKind = "Leave application";
+        else if (n.includes("complaint")) init.letterKind = "Complaint letter";
+        else if (n.includes("reference")) init.letterKind = "Reference request";
+        else if (n.includes("declaration")) init.letterKind = "Declaration / statement";
+        else if (n.includes("request")) init.letterKind = "Request letter";
+      }
+    }
+    return init;
+  }, [ocrText, note, type]);
+
+  const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [step, setStep] = useState(0);
   const [doc, setDoc] = useState<ZDoc | null>(null);
   const [savedDocId, setSavedDocId] = useState<string | null>(null);
@@ -32,7 +52,18 @@ export function Create() {
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const { user, loading } = useAuth();
+
+  const qs = t ? visibleQuestions(t, answers) : [];
+  const q = qs[Math.min(step, qs.length - 1)];
+  const value = q ? answers[q.id] ?? "" : "";
+  const set = (v: string) => {
+    if (!q) return;
+    setAnswers((a) => ({ ...a, [q.id]: v }));
+  };
+  const speech = useSpeech((txt) => set((value ? value + " " : "") + txt));
+  const preview = useMemo(() => (t ? previewDoc(t, answers) : null), [t, answers]);
 
   // Enforce sign in before creating documents
   useEffect(() => {
@@ -51,13 +82,6 @@ export function Create() {
       </div>
     );
   }
-
-  const qs = t ? visibleQuestions(t, answers) : [];
-  const q = qs[Math.min(step, qs.length - 1)];
-  const value = q ? answers[q.id] ?? "" : "";
-  const set = (v: string) => setAnswers((a) => ({ ...a, [q.id]: v }));
-  const speech = useSpeech((txt) => set((value ? value + " " : "") + txt));
-  const preview = useMemo(() => (t ? previewDoc(t, answers) : null), [t, answers]);
 
   if (!t) {
     return (
@@ -155,8 +179,6 @@ export function Create() {
       setBusy(null);
     }
   };
-
-  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   if (doc) {
     const text = docToText(doc);
@@ -300,6 +322,11 @@ export function Create() {
           <button onClick={() => (step ? setStep(step - 1) : window.history.back())} className="flex items-center gap-2 text-sm font-semibold">
             <ArrowLeft className="size-4" /> {t.title}
           </button>
+          {note && step === 0 && (
+            <div className="mt-3 rounded-[10px] border border-primary/20 bg-secondary/70 px-3.5 py-2.5 text-xs text-foreground">
+              <span className="font-semibold text-primary">Your request:</span> "{note}" — answer these quick steps to build your {t.title.toLowerCase()}.
+            </div>
+          )}
           <p className="mt-3 text-xs font-medium text-primary">Step {step + 1} of {qs.length}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-gradient-primary transition-all duration-500" style={{ width: `${((step + 1) / qs.length) * 100}%` }} />

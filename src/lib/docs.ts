@@ -57,6 +57,7 @@ export async function recommendDocument(need: string): Promise<{ type: string; l
   const text = await writeText(
     "You match a person's need to the best document type. Reply with JSON only.",
     `Need: "${need}"\nTypes:\n${list}\nReturn {"type":"<id>","label":"short friendly name of the exact document e.g. Request Letter"}`,
+    { allowRouteFallback: true },
   );
   const r = parseJson<{ type: string; label: string }>(text);
   return { type: getDocType(r.type) ? r.type : "other-letter", label: r.label || "Letter" };
