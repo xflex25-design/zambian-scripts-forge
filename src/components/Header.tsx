@@ -324,16 +324,16 @@ export function Header() {
                 <button
                   type="button"
                   onClick={item.onClick}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${
                     item.active
-                      ? "bg-primary text-primary-foreground shadow-soft"
-                      : "border border-border/80 bg-card text-foreground shadow-xs hover:border-primary/40 hover:bg-secondary/40"
+                      ? "text-primary"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <GoogleIcon
                     name={item.icon}
                     filled={item.active}
-                    className={`text-[16px] ${item.active ? "text-primary-foreground" : "text-primary"}`}
+                    className={`text-[16px] ${item.active ? "text-primary" : "text-muted-foreground/80"}`}
                   />
                   <span>{item.label}</span>
                 </button>
