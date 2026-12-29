@@ -64,6 +64,8 @@ export function Footer({
                 { path: "/create/cv", label: "Zambian CV Builder" },
                 { path: "/create/school-letter", label: "School Letter" },
                 { path: "/create/business", label: "Business & ZRA Invoices" },
+                { path: "/create/student-visa-sop", label: "Student Visa SOP" },
+                { path: "/create/ats-resume", label: "ATS Resume Converter" },
                 { path: "/create/other-letter", label: "Official & Council Letters" },
               ].map((item) => (
                 <li key={item.path}>

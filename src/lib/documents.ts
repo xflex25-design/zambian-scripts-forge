@@ -236,6 +236,133 @@ export const DOC_TYPES: DocType[] = [
     ],
     instructions: "Write a formal Zambian letter of the chosen kind. Make the subject line a short capitalised summary.",
   },
+  {
+    id: "student-visa-sop",
+    title: "Student Visa SOP",
+    short: "Statement of Purpose for visas",
+    emoji: "✈️",
+    kind: "freeform",
+    popular: true,
+    seo: {
+      title: "Student Visa Statement of Purpose (SOP) Generator | Zalemba",
+      description: "Write an embassy-compliant Statement of Purpose for Canada, UK, Australia, USA, or Germany student visas. Formatted to 650–850 words and ready for PDF export.",
+    },
+    subject: () => "STATEMENT OF PURPOSE",
+    questions: [
+      {
+        id: "country",
+        question: "Which country are you applying to study in?",
+        help: "Embassy-specific compliance rules are applied automatically.",
+        kind: "choice",
+        options: ["Canada", "United Kingdom", "Australia", "United States", "Germany", "Other"],
+      },
+      name,
+      {
+        id: "citizenship",
+        question: "What is your citizenship?",
+        placeholder: "e.g. Zambian",
+      },
+      {
+        id: "university",
+        question: "Which university or college admitted you?",
+        placeholder: "e.g. University of Manchester",
+      },
+      {
+        id: "programme",
+        question: "What exact programme are you going to study?",
+        placeholder: "e.g. MSc Data Science (September 2027 intake)",
+      },
+      {
+        id: "modules",
+        question: "Which specific modules, labs, or features attracted you?",
+        help: "Optional, but strongly recommended for UK, Germany, and Canada applications.",
+        placeholder: "e.g. Machine Learning, Applied Statistics, industry capstone project",
+        kind: "textarea",
+        optional: true,
+      },
+      {
+        id: "background",
+        question: "Summarise your academic and work background",
+        help: "Include previous degrees/grades, graduation years, and relevant work experience.",
+        placeholder: "e.g. BSc Computer Science, University of Zambia (2022, Merit). 3 years as a Software Analyst at Zanaco.",
+        kind: "textarea",
+      },
+      {
+        id: "whyThis",
+        question: "Why this programme, university, and country?",
+        help: "Explain why international exposure is necessary compared to studying at home.",
+        placeholder: "e.g. Practical curriculum not offered locally, stronger research exposure and recognised accreditation",
+        kind: "textarea",
+      },
+      {
+        id: "sponsor",
+        question: "Who is sponsoring your tuition and living expenses?",
+        help: "Include sponsor relationship, occupation, tuition/living figures, and available liquid funds.",
+        placeholder: "e.g. Funded by my father (Civil Engineer) and personal savings; CAD 45,000 in liquid bank deposits covering tuition and living costs",
+        kind: "textarea",
+      },
+      {
+        id: "goals",
+        question: "What are your post-study career goals and home ties?",
+        help: "Detail specific roles, sectors, career ROI, family, and economic ties proving intent to return.",
+        placeholder: "e.g. Return to Lusaka to lead digital analytics teams in banking. Immediate family, property ownership, and job prospects in Zambia.",
+        kind: "textarea",
+      },
+      {
+        id: "extra",
+        question: "Any additional details to include?",
+        help: "Optional. Study gaps, IELTS/English score, scholarship, or prior travel history.",
+        placeholder: "e.g. IELTS overall 7.5, partial tuition scholarship of GBP 3,000",
+        kind: "textarea",
+        optional: true,
+      },
+    ],
+    instructions: "Write the complete, embassy-compliant Statement of Purpose strictly using the user's provided details. Automatically apply the matching country-specific rules for the chosen destination (Canada Study Permit, UK Student Visa, Australia Genuine Student / GS, USA F-1 Visa, or Germany Motivation Letter). Follow the exact structure: Formal Salutation, 5 substantive body paragraphs (Introduction, Academic & Professional Background, Why This Program/University/Country, Financial Sponsorship, Post-Study Career Goals & Home Ties), and polite formal closing with the applicant's full name. Target 650 to 850 words total, with blank lines between paragraphs. Do NOT invent missing facts, do NOT include placeholders like [Insert ...], and avoid clichés.",
+  },
+  {
+    id: "ats-resume",
+    title: "ATS Resume",
+    short: "Convert CV for global jobs",
+    emoji: "📝",
+    kind: "freeform",
+    popular: true,
+    seo: {
+      title: "ATS Resume Converter — Convert Your CV for US, UK, Canada & EU Jobs | Zalemba",
+      description: "Convert your raw CV text into a clean, single-column, 100% ATS-compliant resume tailored to US/Canada, UK/Commonwealth, or European/Global Remote standards.",
+    },
+    subject: () => "ATS RESUME",
+    questions: [
+      {
+        id: "region",
+        question: "Which regional standard should your resume follow?",
+        help: "We automatically apply the matching length, tone, and reference rules.",
+        kind: "choice",
+        options: ["US / Canada", "UK / Commonwealth", "European / Global Remote"],
+      },
+      {
+        id: "targetRole",
+        question: "What target job title or industry are you applying for?",
+        help: "Optional. Helps tailor your 3-line Professional Summary and Core Skills keywords.",
+        placeholder: "e.g. Senior Accountant, Software Engineer, Sales Manager",
+        optional: true,
+      },
+      {
+        id: "includeRefs",
+        question: "Include 'References available upon request' at the bottom?",
+        kind: "choice",
+        options: ["No, leave references off", "Yes, add 'References available upon request'"],
+        showIf: (a) => a.region === "UK / Commonwealth",
+      },
+      {
+        id: "rawCv",
+        question: "Paste your full raw CV text below",
+        help: "Include your name, contact info, work history, education, skills, certifications, and languages. We automatically strip photos, DOB, age, gender, marital status, nationality, religion, and NRC/passport numbers.",
+        placeholder: "Paste your existing CV text here (or scan a CV first with Image to Text)...",
+        kind: "textarea",
+      },
+    ],
+    instructions: "Convert the user's raw CV text into a clean, single-column, 100% ATS-compliant resume following the exact regional standard selected. Strip all rejectable personal data (photos, date of birth, age, gender, marital status, nationality, religion, NRC/national ID/passport numbers). Use ONLY the exact plain-text headings: PROFESSIONAL SUMMARY, CORE SKILLS, WORK EXPERIENCE, EDUCATION, and CERTIFICATIONS & LANGUAGES (only if present in the original CV). Rewrite passive job duties into strong action-verb-led achievement bullets without inventing fake metrics or false employers. Never use tables, columns, icons, emojis, markdown syntax, or code blocks. Omit missing contact fields instead of writing placeholders.",
+  },
 ];
 
 export const getDocType = (id: string) => DOC_TYPES.find((d) => d.id === id);
@@ -251,6 +378,41 @@ export function zambianDate(d = new Date()) {
 const lines = (s?: string) => (s || "").split(/\n|,\s*/).map((x) => x.trim()).filter(Boolean);
 
 export function previewDoc(t: DocType, a: Answers): ZDoc {
+  if (t.id === "ats-resume") {
+    const region = a.region?.trim() || "US / Canada";
+    const roleLine = a.targetRole?.trim() ? `Target Role: ${a.targetRole.trim()}\n` : "";
+    const hasRaw = !!a.rawCv?.trim();
+    return {
+      from: [],
+      date: "",
+      to: [],
+      salutation: "",
+      subject: "ATS RESUME",
+      paragraphs: [],
+      closing: "",
+      name: "",
+      footer: [],
+      text: `FULL NAME IN CAPS\nCity, Country | Phone | Email\n\nRegional Standard: ${region}\n${roleLine}\nPROFESSIONAL SUMMARY\n${hasRaw ? "Your 3-line tailored executive summary will appear here..." : "Paste your raw CV text to generate an ATS-optimized summary."}\n\nCORE SKILLS\nRelevant ATS keywords extracted from your background\n\nWORK EXPERIENCE\nJob Title | Company — Location | Month Year – Month Year\n• Strong action-verb-led achievement bullets\n\nEDUCATION\nDegree / Qualification | Institution — Year`,
+    };
+  }
+  if (t.id === "student-visa-sop") {
+    const destLines = [
+      a.university?.trim(),
+      a.programme?.trim(),
+      a.country?.trim(),
+    ].filter((x): x is string => !!x);
+    return {
+      from: [a.name, a.citizenship ? `${a.citizenship} Citizen` : ""].filter((x): x is string => !!x),
+      date: zambianDate(),
+      to: destLines.length ? destLines : ["The Visa Officer / Admissions Committee,"],
+      salutation: "To the Visa Officer / Admissions Committee,",
+      subject: t.subject(a),
+      paragraphs: [],
+      closing: "Yours sincerely,",
+      name: a.name || "",
+      footer: [],
+    };
+  }
   const to = t.defaultTo ?? [
     ...(a.recipient ? [a.recipient] : t.id === "job-application" && a.company ? ["The Human Resources Manager,"] : []),
     ...lines(a.company || a.school || a.client),

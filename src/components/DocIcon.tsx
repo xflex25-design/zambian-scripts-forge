@@ -8,6 +8,8 @@ const ICON_MAP: Record<string, string> = {
   "school-letter": "menu_book",
   business: "bar_chart",
   "other-letter": "mail",
+  "student-visa-sop": "flight_takeoff",
+  "ats-resume": "fact_check",
 };
 
 export function DocIcon({

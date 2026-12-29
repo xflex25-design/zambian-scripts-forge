@@ -90,6 +90,18 @@ export function Header() {
       onClick: () => handleNavDoc("business"),
     },
     {
+      label: "Visa SOP",
+      icon: "flight_takeoff",
+      active: route.path === "/create/student-visa-sop",
+      onClick: () => handleNavDoc("student-visa-sop"),
+    },
+    {
+      label: "ATS Resume",
+      icon: "fact_check",
+      active: route.path === "/create/ats-resume",
+      onClick: () => handleNavDoc("ats-resume"),
+    },
+    {
       label: "Image to Text",
       icon: "document_scanner",
       active: route.path === "/image-to-text",
@@ -203,6 +215,18 @@ export function Header() {
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
                 >
                   <GoogleIcon name="receipt_long" className="text-[19px] text-primary" /> Quotation &amp; Invoice
+                </button>
+                <button
+                  onClick={() => handleNavDoc("student-visa-sop")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="flight_takeoff" className="text-[19px] text-primary" /> Student Visa SOP
+                </button>
+                <button
+                  onClick={() => handleNavDoc("ats-resume")}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition hover:bg-secondary/70"
+                >
+                  <GoogleIcon name="fact_check" className="text-[19px] text-primary" /> ATS Resume Converter
                 </button>
                 <button
                   onClick={() => {

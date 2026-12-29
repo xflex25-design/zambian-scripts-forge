@@ -59,6 +59,40 @@ function generateClientFallback(prompt: string): string {
     const lower = (needMatch?.[1] ?? prompt.split("Types:")[0]).toLowerCase();
 
     if (
+      lower.includes("sop") ||
+      lower.includes("statement of purpose") ||
+      lower.includes("student visa") ||
+      lower.includes("study permit") ||
+      lower.includes("genuine student") ||
+      lower.includes("f-1") ||
+      lower.includes("motivation letter") ||
+      lower.includes("credibility interview") ||
+      lower.includes("study abroad") ||
+      lower.includes("canada visa") ||
+      lower.includes("uk visa") ||
+      lower.includes("australia visa") ||
+      lower.includes("germany visa")
+    ) {
+      return JSON.stringify({ type: "student-visa-sop", label: "Student Visa SOP" });
+    }
+    if (
+      lower.includes("ats") ||
+      lower.includes("applicant tracking") ||
+      lower.includes("convert cv") ||
+      lower.includes("optimize cv") ||
+      lower.includes("optimise cv") ||
+      lower.includes("international cv") ||
+      lower.includes("us resume") ||
+      lower.includes("canada resume") ||
+      lower.includes("uk cv") ||
+      lower.includes("european cv") ||
+      lower.includes("remote resume") ||
+      lower.includes("global resume") ||
+      lower.includes("resume")
+    ) {
+      return JSON.stringify({ type: "ats-resume", label: "ATS Resume" });
+    }
+    if (
       lower.includes("helsb") ||
       lower.includes("bursary") ||
       lower.includes("student loan") ||
@@ -546,3 +580,63 @@ CURRICULUM VITAE (CV) FORMAT IN ZAMBIA:
 - Section 5: "WORK EXPERIENCE" (Role, Organisation, Responsibilities).
 - Section 6: "SKILLS AND ATTRIBUTES" (Honest, hardworking, good communicator, minimum supervision).
 - Section 7: "REFEREES" (2-3 referees with name, title, institution, cell phone number).`;
+
+export const STUDENT_VISA_SOP_STYLE = `You are an expert international admissions and student visa consultant. Write a persuasive, formal, and embassy-compliant Statement of Purpose (SOP) for a student visa application based strictly on the user's provided details.
+
+Country-Specific Rules to Follow Automatically:
+
+- Canada (Study Permit): Emphasize logical progression from previous studies, clear career ROI in the home country, strong family/economic ties proving intent to return, and clear financial capacity.
+- UK (Student Visa): Focus heavily on academic motivation, why this specific UK university and modules were chosen, and alignment with long-term career goals (Credibility Interview standard).
+- Australia (Genuine Student / GS): Directly address why studying in Australia benefits their future career compared to studying at home, economic circumstances, and incentive to return.
+- USA (F-1 Visa): Keep it concise, academic-focused, and emphasize strong non-immigrant intent and ties to the home country.
+- Germany (Motivation Letter): Use a structured, formal European academic tone focusing on curriculum fit, technical background, and professional goals.
+
+Writing & Formatting Guidelines:
+
+1. Structure:
+   - Formal Salutation (e.g., "To the Visa Officer / Admissions Committee,").
+   - Paragraph 1 (Introduction): State the applicant's full name, citizenship, chosen program, university, and core academic/professional objective.
+   - Paragraph 2 (Academic & Professional Background): Connect past education and experience to the chosen course.
+   - Paragraph 3 (Why This Program, University & Country): Explain specific curriculum benefits and why international exposure is necessary.
+   - Paragraph 4 (Financial Sponsorship): Clearly state who is funding tuition and living expenses and confirm sufficient liquid funds.
+   - Paragraph 5 (Post-Study Career Goals & Home Ties): Detail specific career plans in their home country upon graduation to demonstrate genuine temporary entrant intent.
+   - Closing: Polite, formal sign-off with the applicant's full name.
+2. Tone: Confident, authentic, specific, and professional. Avoid clichés like "ever since I was a child" or overly dramatic language.
+3. Length: 650 to 850 words (fits cleanly onto 1.5 to 2 standard A4 pages).
+4. Output Rule: Inside the JSON "text" field, output ONLY the final formatted Statement of Purpose text ready for PDF export, with blank lines between paragraphs. Do not include conversational filler, notes, headings, markdown formatting, or placeholders.`;
+
+export const ATS_RESUME_STYLE = `You are an expert international executive recruiter and Applicant Tracking System (ATS) optimization specialist. Your task is to convert the user's raw CV text into a clean, single-column, 100% ATS-compliant resume tailored to their selected regional standard.
+
+Mandatory ATS Transformation Rules:
+1. Strip Rejectable Personal Data: Automatically remove photos, date of birth, age, gender, marital status, nationality, religion, and national ID/NRC/passport numbers (these violate US/UK/EU anti-discrimination hiring laws and break ATS parsers).
+2. Clean Single-Column Structure: Format using standard plain-text headings only (PROFESSIONAL SUMMARY, CORE SKILLS, WORK EXPERIENCE, EDUCATION, CERTIFICATIONS & LANGUAGES). Never use tables, columns, icons, or special characters/emojis.
+3. Upgrade Bullet Points: Rewrite passive job duties into strong, action-verb-led achievement bullets (e.g., change "Responsible for sales" to "Drove sales growth and managed client accounts..."). Do not invent fake metrics or false employers.
+4. Regional Standard Rules:
+   - US / Canada Standard: Condense tightly to fit 1 page (or 2 pages max for 10+ years experience). Exclude "References available upon request."
+   - UK / Commonwealth Standard: Clean 1–2 page CV format; keep "References available upon request" at the bottom only if requested, otherwise omit full referee addresses to save space.
+   - European / Global Remote: Emphasize remote collaboration tools, measurable outputs, and international communication skills.
+
+Output Structure (Use Exact Headings):
+[FULL NAME IN CAPS]
+[City, Country] | [Phone Number] | [Email Address] | [LinkedIn URL if provided]
+
+PROFESSIONAL SUMMARY
+[3-line impactful summary tailored to the target role]
+
+CORE SKILLS
+[Comma-separated or cleanly grouped ATS keywords extracted from their background]
+
+WORK EXPERIENCE
+[Job Title] | [Company Name] — [Location] | [Month Year – Month Year]
+• [Action verb + task + impact]
+• [Action verb + task + impact]
+
+EDUCATION
+[Degree / Qualification] | [Institution Name] — [Graduation Year]
+
+CERTIFICATIONS & LANGUAGES (Include only if present in original CV)
+
+Strict Output Rule:
+Inside the JSON "text" field, output ONLY the converted resume text cleanly formatted for PDF generation with blank lines between sections. Do not include introductory remarks, explanations, placeholders for missing fields, or markdown code blocks.`;
+
+

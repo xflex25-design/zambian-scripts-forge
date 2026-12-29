@@ -26,7 +26,7 @@ export function Create() {
   const t = getDocType(type);
 
   const initialAnswers = useMemo<Answers>(() => {
-    const init: Answers = ocrText ? { extra: ocrText } : {};
+    const init: Answers = ocrText ? (type === "ats-resume" ? { rawCv: ocrText } : { extra: ocrText }) : {};
     if (note) {
       const n = note.toLowerCase();
       if (type === "business") {
@@ -40,6 +40,16 @@ export function Create() {
         else if (n.includes("reference")) init.letterKind = "Reference request";
         else if (n.includes("declaration")) init.letterKind = "Declaration / statement";
         else if (n.includes("request")) init.letterKind = "Request letter";
+      } else if (type === "student-visa-sop") {
+        if (n.includes("canada")) init.country = "Canada";
+        else if (n.includes("uk") || n.includes("united kingdom") || n.includes("britain") || n.includes("england")) init.country = "United Kingdom";
+        else if (n.includes("australia") || n.includes("genuine student")) init.country = "Australia";
+        else if (n.includes("usa") || n.includes("united states") || n.includes("f-1") || n.includes("f1") || n.includes("america")) init.country = "United States";
+        else if (n.includes("germany") || n.includes("german")) init.country = "Germany";
+      } else if (type === "ats-resume") {
+        if (n.includes("uk") || n.includes("commonwealth") || n.includes("britain")) init.region = "UK / Commonwealth";
+        else if (n.includes("europe") || n.includes("eu ") || n.includes("remote") || n.includes("global")) init.region = "European / Global Remote";
+        else if (n.includes("us") || n.includes("usa") || n.includes("canada") || n.includes("america")) init.region = "US / Canada";
       }
     }
     return init;
@@ -65,14 +75,6 @@ export function Create() {
     }
   }, [loading, user, route.path, route.search]);
 
-  if (loading || !user) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-hero">
-        <Loader2 className="size-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   const qs = t ? visibleQuestions(t, answers) : [];
   const q = qs[Math.min(step, qs.length - 1)];
   const value = q ? answers[q.id] ?? "" : "";
@@ -82,6 +84,14 @@ export function Create() {
   };
   const speech = useSpeech((txt) => set((value ? value + " " : "") + txt));
   const preview = useMemo(() => (t ? previewDoc(t, answers) : null), [t, answers]);
+
+  if (loading || !user) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-hero">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!t) {
     return (
@@ -162,7 +172,7 @@ export function Create() {
     if (!doc) return;
     setBusy(`Making it ${instruction.toLowerCase()}…`);
     try {
-      const d = await improveDocument(doc, instruction);
+      const d = await improveDocument(doc, instruction, type);
       setHistory((h) => [...h, doc]);
       setDoc(d);
       // Update saved version
@@ -246,7 +256,13 @@ export function Create() {
           <div className="text-center">
             <span className="mx-auto grid size-12 place-items-center rounded-full bg-gradient-primary text-primary-foreground shadow-soft"><Check /></span>
             <h1 className="mt-3 font-display text-3xl font-bold">Your document is ready!</h1>
-            <p className="text-sm text-muted-foreground">Personalised and formatted to authentic Zambian standards.</p>
+            <p className="text-sm text-muted-foreground">
+              {t.id === "student-visa-sop"
+                ? "Formatted to international admissions and embassy-compliant SOP standards."
+                : t.id === "ats-resume"
+                ? "Formatted as a clean, single-column ATS-compliant resume ready for PDF export."
+                : "Personalised and formatted to authentic Zambian standards."}
+            </p>
             {savedDocId && (
               <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="size-3.5" /> Auto-saved to your Saved Documents
